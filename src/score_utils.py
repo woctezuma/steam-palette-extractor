@@ -8,6 +8,16 @@ def to_score(
     indices: torch.tensor,
     params: dict,
 ) -> torch.tensor:
+    """Compute a weighted score from minimal distances and their indices.
+
+    Args:
+        minimal_distances: Tensor of minimal distances for each color.
+        indices: Tensor of indices of the matched colors.
+        params: Parameter dictionary controlling which weights to apply.
+
+    Returns:
+        Scalar or per-palette score tensor.
+    """
     num_columns = len(indices[0])
     indices_source = torch.tensor(range(num_columns))
     rank_weights_source = to_weights_source(indices_source, params, num_columns)

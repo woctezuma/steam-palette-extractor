@@ -14,7 +14,7 @@ repos:
             --select,
             "ALL",
             --ignore,
-            "ANN,D,E501,FBT001,FBT002,PLR0913,PLR0917,CPY001,T201",
+            "ANN,D,E501,FBT001,FBT002,PLR0913,PLR0917,CPY001,T201,PLC0415,S101,PLR2004",
           ]
       - id: ruff-format
 

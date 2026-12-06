@@ -14,7 +14,16 @@ def get_subset_of_pre_computed_data(
     pre_computed_app_ids: list[str],
     test_app_ids: list[str],
 ) -> tuple[torch.tensor, list[str]]:
-    # Reference: https://stackoverflow.com/a/23529016/376454
+    """Extract a subset of pre-computed palettes and app IDs for given test app IDs.
+
+    Args:
+        pre_computed_palettes: Full tensor of pre-computed palettes.
+        pre_computed_app_ids: Full list of app IDs.
+        test_app_ids: List of app IDs to select.
+
+    Returns:
+        Tuple of (subset palettes tensor, subset app IDs list).
+    """
     temporary_set = frozenset(test_app_ids)
     indices_subset = [
         i for i, app_id in enumerate(pre_computed_app_ids) if app_id in temporary_set
@@ -34,9 +43,19 @@ def process_every_gift(
     params: dict,
     verbose: bool = False,
 ) -> list[int | None]:
-    # NB: we assume that the pre-computed palettes have
-    # already been processed with to_linear_hsv() if needed.
+    """Process all gift wrappings and compute ground truth ranks.
 
+    Args:
+        egs_solutions: Dictionary with gift wrapping data.
+        pre_computed_palettes: Pre-computed palettes for all games.
+        pre_computed_app_ids: App IDs corresponding to pre-computed palettes.
+        test_app_ids: Optional subset of app IDs to test against.
+        params: Parameter dictionary.
+        verbose: Whether to print progress.
+
+    Returns:
+        List of best ground truth ranks for each gift.
+    """
     if test_app_ids:
         palettes_subset, app_ids_subset = get_subset_of_pre_computed_data(
             pre_computed_palettes,
