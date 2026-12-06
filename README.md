@@ -6,8 +6,75 @@ This repository contains Python code to find the dominant / most common colors i
 
 ## Usage
 
+### Google Colab (recommended)
+
 Run [`extract_steam_palette.ipynb`][colab-notebook]
 [![Open In Colab][colab-badge]][colab-notebook]
+
+### Command-line interface
+
+Install the package and run the CLI:
+
+```bash
+pip install -e .
+steam-palette --image path/to/image.jpg --palette-file steam_palette_8.pth --appids-file filtered_appids.json --topk 10
+```
+
+Available options:
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `--image` | Path or URL to the reference image (required) | — |
+| `--palette-file` | Path to pre-computed palettes `.pth` file | `steam_palette_8.pth` |
+| `--appids-file` | Path to app IDs JSON file | `filtered_appids.json` |
+| `--color-space` | Color space: `rgb`, `hsv`, `linear_hsv`, `cielab`, `cieluv` | `linear_hsv` |
+| `--palette-distance` | Distance metric: `sum_pairwise_distances`, `hausdorff_distance`, `modified_hausdorff_distance`, `custom_hausdorff_distance` | `custom_hausdorff_distance` |
+| `--topk` | Number of top matches to display | `10` |
+| `--factor-ramp` | Ramp weight factor (index difference) | `1.0` |
+| `--factor-source` | Source palette weight factor | `1.0` |
+| `--factor-target` | Target palette weight factor | `1.0` |
+| `--verbose` | Print detailed output | off |
+
+## Project Structure
+
+```
+src/
+├── cli.py             # Command-line interface entry point
+├── color_utils.py     # Color extraction and color space conversion
+├── constants.py       # Constants and default parameters
+├── display_utils.py   # Visualization of colors and results
+├── distance_utils.py  # Ranking and ground truth evaluation
+├── download_utils.py  # Steam CDN URL construction
+├── extract_utils.py   # Batch palette extraction from images
+├── filter_utils.py    # Filtering app IDs based on downloaded images
+├── image_utils.py     # Image loading and palette preparation
+├── json_utils.py      # JSON load/save helpers
+├── optimize_utils.py  # Gift wrapping processing for optimization
+├── optuna_utils.py    # Optuna hyperparameter optimization
+├── palette_utils.py   # Palette distance computation
+├── score_utils.py     # Weighted score computation
+├── trim_utils.py      # Trimming app ID lists
+├── url_utils.py       # Steam/EGS URL construction
+├── utils.py           # Data loading helpers
+└── weight_utils.py    # Weight computation for palette/color matching
+tests/
+├── test_constants.py      # Tests for constants and default params
+├── test_distance_utils.py # Tests for ranking utilities
+├── test_json_utils.py     # Tests for JSON helpers
+├── test_palette_utils.py  # Tests for palette distance computation
+├── test_score_utils.py    # Tests for score computation
+├── test_trim_utils.py     # Tests for app ID trimming
+└── test_weight_utils.py   # Tests for weight computation
+```
+
+## Testing
+
+Run the test suite with:
+
+```bash
+pip install -e ".[test]"
+pytest tests/ -v
+```
 
 ## Approach
 
@@ -89,7 +156,7 @@ A benchmark of the parameters used for the palette distance is shown [on the Wik
   - In retrospect, in my code, the distance between palettes is assessed by:
     - a modification of the Hausdorff distance where the **sup and max** are replaced by a (weighted) **sum**,
     - **NB**: Using a sum or an average is equivalent if the number of colors in each palette, i.e. the cardinality of each set, is constant.
-    - **NB²**: The weights allow to take advantage of the **order** of colors in the palettes. If one of `exponent` and `factor` is equal to 0, then the weights are all equal to 1, i.e. the weighted sum is simply a sum.
+    - **NB\u00b2**: The weights allow to take advantage of the **order** of colors in the palettes. If one of `exponent` and `factor` is equal to 0, then the weights are all equal to 1, i.e. the weighted sum is simply a sum.
 - Articles:
   - [1] Pan, Qianqian, et al. [*Comparative Evaluation of Color Differences between Color Palettes*][paper-pan]. Color and Imaging Conference 2018.
   - [2] Kim, Suzi, et al. [*Dynamic Closest Color Warping to Sort and Compare Palettes*][paper-DCCW]. [SIGGRAPH][siggraph-DCCW] 2021. ([code][github-DCCW])

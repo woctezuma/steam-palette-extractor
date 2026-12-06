@@ -16,6 +16,15 @@ LINE_BREAK = "\n"
 
 
 def make_dummy_row(dummy_string, num_columns):
+    """Create a dummy separator row for table formatting.
+
+    Args:
+        dummy_string: String to repeat for each column.
+        num_columns: Number of columns.
+
+    Returns:
+        Formatted dummy row string.
+    """
     return (
         f"{COLUMN_SEPARATOR}{dummy_string}" * num_columns
         + f"{COLUMN_SEPARATOR}{LINE_BREAK}"
@@ -23,6 +32,14 @@ def make_dummy_row(dummy_string, num_columns):
 
 
 def count_columns(string):
+    """Count the number of columns in a pipe-separated string.
+
+    Args:
+        string: Pipe-separated string.
+
+    Returns:
+        Number of columns.
+    """
     return string.count(COLUMN_SEPARATOR) - 1
 
 
@@ -33,6 +50,18 @@ def my_objective(
     pre_computed_app_ids: list[str],
     params: dict,
 ) -> float:
+    """Optuna objective function for hyperparameter optimization.
+
+    Args:
+        trial: Optuna trial object.
+        egs_solutions: Dictionary with gift wrapping data.
+        pre_computed_palettes: Pre-computed palettes tensor.
+        pre_computed_app_ids: List of app IDs.
+        params: Base parameter dictionary.
+
+    Returns:
+        Score to minimize (sum of min, median, mean, max ranks).
+    """
     if params is None:
         params = get_default_params()
     params["factor_ramp"] = trial.suggest_float(
@@ -54,8 +83,6 @@ def my_objective(
         step=0.01,
     )
 
-    # Check whether we already evaluated the sampled parameters.
-    # https://optuna.readthedocs.io/en/stable/faq.html#how-can-i-ignore-duplicated-samples
     states_to_consider = (TrialState.COMPLETE,)
     try:
         trials_to_consider = trial.study.get_trials(
@@ -66,7 +93,6 @@ def my_objective(
         trials_to_consider = []
     for t in reversed(trials_to_consider):
         if trial.params == t.params:
-            # Use the existing value as trial duplicated the parameters.
             return t.value
 
     print(f"Parameters: {params}")
@@ -116,11 +142,22 @@ def run_study(
     study_fname: str = "",
     previous_study=None,
 ):
+    """Run an Optuna study for hyperparameter optimization.
+
+    Args:
+        objective: Objective function to optimize.
+        num_trials: Number of trials to run.
+        timeout_in_seconds: Maximum time for optimization.
+        study_fname: File path to save/load the study.
+        previous_study: Existing study to continue.
+
+    Returns:
+        The completed Optuna study.
+    """
     if previous_study is not None:
         study = previous_study
     elif study_fname and Path(study_fname).exists():
         study = joblib.load(study_fname)
-        # https://optuna.readthedocs.io/en/stable/faq.html#how-can-i-save-and-resume-studies
         print("Best trial until now:")
         print(" Value: ", study.best_trial.value)
         print(" Params: ")
