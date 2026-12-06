@@ -5,6 +5,12 @@ from src.json_utils import save_json
 
 
 def prepare_filtered_files(app_ids: list[str], test_fnames: list[str]) -> None:
+    """Save filtered app IDs and their indices based on downloaded image files.
+
+    Args:
+        app_ids: Full list of app IDs.
+        test_fnames: List of downloaded image file paths.
+    """
     filtered_indices = []
     filtered_app_ids = []
 

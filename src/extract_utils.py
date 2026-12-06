@@ -6,8 +6,14 @@ from src.constants import NUM_COLORS, PALETTE_FNAME
 
 
 def extract_from_scratch(test_fnames: list[str]) -> torch.tensor:
-    # This extraction process takes ~ 20 minutes.
+    """Extract color palettes from scratch for a list of image files.
 
+    Args:
+        test_fnames: List of image file paths.
+
+    Returns:
+        Tensor of palettes, saved to PALETTE_FNAME.
+    """
     pre_computed_palettes = torch.zeros(
         len(test_fnames),
         NUM_COLORS,

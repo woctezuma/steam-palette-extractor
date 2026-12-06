@@ -34,6 +34,11 @@ PALETTE_DISTANCES = [
 
 
 def get_default_params() -> dict[str, float | int | str | None]:
+    """Get the default parameter dictionary for palette matching.
+
+    Returns:
+        Dictionary of default parameters.
+    """
     return {
         "color_space": "linear_hsv",
         "factor_ramp": 1.0,

@@ -9,6 +9,11 @@ from src.download_utils import get_image_url
 
 
 def show_colors(c: list[list[int]]) -> None:
+    """Display a list of RGB colors as a color strip image.
+
+    Args:
+        c: List of RGB color values.
+    """
     n = len(c)
 
     cols = NUM_COLORS
@@ -39,6 +44,15 @@ def display_results(
     max_num_displayed_images: int = MAX_NUM_DISPLAYED_IMAGES,
     displayed_image_width: int = DISPLAYED_IMAGE_WIDTH,
 ) -> None:
+    """Display the most similar games with their distances and images.
+
+    Args:
+        most_similar_app_ids: List of app IDs sorted by similarity.
+        indices: Corresponding indices into the distances tensor.
+        distances: Tensor of distances.
+        max_num_displayed_images: Maximum number of images to display.
+        displayed_image_width: Width for displayed images.
+    """
     for i, app_id in enumerate(
         most_similar_app_ids[:max_num_displayed_images],
     ):
