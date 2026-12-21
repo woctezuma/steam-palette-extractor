@@ -34,6 +34,27 @@ def requires_change_of_coordinates(params):
     return params["color_space"].startswith("linear")
 
 
+def transform_palettes(palettes: torch.Tensor, params: dict) -> torch.Tensor:
+    """Convert palettes to the color space specified by the parameters.
+
+    Args:
+        palettes: Tensor of palettes in RGB format.
+        params: Parameter dictionary specifying the color space.
+
+    Returns:
+        Tensor of palettes in the requested color space.
+    """
+    if requires_color_space_transformation(params):
+        palettes = to_color_space_sequential(
+            palettes,
+            output_color_space=params["color_space"],
+        )
+    if requires_change_of_coordinates(params):
+        palettes = change_hsv_coordinates_vectorized(palettes)
+
+    return palettes
+
+
 def prepare_image(path_or_url: str, params: dict, verbose: bool = True) -> torch.tensor:
     """Load an image and prepare its color palette for comparison.
 
@@ -48,13 +69,7 @@ def prepare_image(path_or_url: str, params: dict, verbose: bool = True) -> torch
     dominant_colors = extract_colors(path_or_url, num_colors=NUM_COLORS)
     reference_colors = torch.tensor(dominant_colors).unsqueeze(dim=0)
 
-    if requires_color_space_transformation(params):
-        reference_colors = to_color_space_sequential(
-            reference_colors,
-            output_color_space=params["color_space"],
-        )
-    if requires_change_of_coordinates(params):
-        reference_colors = change_hsv_coordinates_vectorized(reference_colors)
+    reference_colors = transform_palettes(reference_colors, params)
 
     if verbose:
         media.show_image(media.read_image(path_or_url), width=616)

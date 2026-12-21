@@ -1,5 +1,6 @@
 from src.constants import (
     COLOR_SPACES,
+    NUM_CHANNELS,
     NUM_COLORS,
     PALETTE_DISTANCES,
     get_default_params,
@@ -9,6 +10,9 @@ from src.constants import (
 class TestConstants:
     def test_num_colors(self):
         assert NUM_COLORS == 8
+
+    def test_num_channels(self):
+        assert NUM_CHANNELS == 3
 
     def test_color_spaces(self):
         assert "rgb" in COLOR_SPACES

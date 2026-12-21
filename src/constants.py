@@ -8,6 +8,7 @@ IMG_FOLDER: str = "steam_images"
 IMG_NAME: str = "capsule_616x353.jpg"
 
 NUM_COLORS: int = 8
+NUM_CHANNELS: int = len("RGB")
 PALETTE_BASE_NAME: str = f"steam_palette_{NUM_COLORS}"
 PALETTE_FNAME: str = f"{PALETTE_BASE_NAME}.pth"
 HSV_PALETTE_FNAME: str = f"{PALETTE_BASE_NAME}_hsv.pth"
