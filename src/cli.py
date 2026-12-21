@@ -1,11 +1,13 @@
 """Command-line interface for the Steam Palette Extractor."""
 
 import argparse
+import pickle
 import sys
 from pathlib import Path
 
 from src.constants import (
     COLOR_SPACES,
+    NUM_CHANNELS,
     NUM_COLORS,
     PALETTE_DISTANCES,
     get_default_params,
@@ -34,7 +36,7 @@ def parse_args(args=None):
         "--palette-file",
         type=str,
         default="steam_palette_8.pth",
-        help="Path to pre-computed palettes file.",
+        help="Path to pre-computed RGB palettes file.",
     )
     parser.add_argument(
         "--appids-file",
@@ -60,7 +62,7 @@ def parse_args(args=None):
         "--topk",
         type=int,
         default=10,
-        help="Number of top matches to display.",
+        help="Positive number of top matches to display.",
     )
     parser.add_argument(
         "--factor-ramp",
@@ -85,7 +87,30 @@ def parse_args(args=None):
         action="store_true",
         help="Print detailed output.",
     )
-    return parser.parse_args(args)
+    parsed = parser.parse_args(args)
+    if parsed.topk <= 0:
+        parser.error("--topk must be a positive integer")
+    return parsed
+
+
+def validate_inputs(pre_computed_palettes, app_ids) -> str | None:
+    """Return an error message if the loaded CLI inputs are invalid."""
+    import torch
+
+    if not isinstance(app_ids, list):
+        return "App IDs file must contain a JSON list."
+    if not isinstance(pre_computed_palettes, torch.Tensor):
+        return "Palette file must contain a torch.Tensor."
+    if pre_computed_palettes.shape[1:] != (NUM_COLORS, NUM_CHANNELS):
+        return (
+            f"Expected palette tensor with shape (num_palettes, {NUM_COLORS}, "
+            f"{NUM_CHANNELS})."
+        )
+    if pre_computed_palettes.shape[0] == 0:
+        return "Palette file contains no palettes."
+    if len(app_ids) != pre_computed_palettes.shape[0]:
+        return f"Found {pre_computed_palettes.shape[0]} palettes but {len(app_ids)} app IDs."
+    return None
 
 
 def main(args=None):
@@ -100,7 +125,7 @@ def main(args=None):
     parsed = parse_args(args)
 
     from src.distance_utils import get_most_similar_app_ids
-    from src.image_utils import prepare_image
+    from src.image_utils import prepare_image, transform_palettes
     from src.palette_utils import compute_distance_between_palettes
     from src.utils import get_filtered_app_ids, get_pre_computed_palettes
 
@@ -120,11 +145,28 @@ def main(args=None):
         return 1
 
     print(f"Loading palettes from {parsed.palette_file}...")
-    pre_computed_palettes = get_pre_computed_palettes(parsed.palette_file)
-    pre_computed_app_ids = [str(a) for a in get_filtered_app_ids(parsed.appids_file)]
+    try:
+        pre_computed_palettes = get_pre_computed_palettes(parsed.palette_file)
+    except (OSError, RuntimeError, ValueError, EOFError, pickle.UnpicklingError) as exc:
+        print(f"Error: Could not load palette file: {exc}", file=sys.stderr)
+        return 1
+
+    try:
+        app_ids = get_filtered_app_ids(parsed.appids_file)
+    except (OSError, ValueError) as exc:
+        print(f"Error: Could not load app IDs file: {exc}", file=sys.stderr)
+        return 1
+
+    validation_error = validate_inputs(pre_computed_palettes, app_ids)
+    if validation_error is not None:
+        print(f"Error: {validation_error}", file=sys.stderr)
+        return 1
+    pre_computed_app_ids = [str(app_id) for app_id in app_ids]
+
+    pre_computed_palettes = transform_palettes(pre_computed_palettes, params)
 
     print(f"Preparing reference image: {parsed.image}")
-    reference_colors = prepare_image(parsed.image, params, verbose=False)
+    reference_colors = prepare_image(parsed.image, params, verbose=parsed.verbose)
 
     print("Computing distances...")
     distances = compute_distance_between_palettes(

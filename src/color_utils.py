@@ -111,7 +111,7 @@ def to_color_space_sequential(
     """
     palette_iterator = tqdm(palettes) if len(palettes) > 1 else palettes
 
-    v_aggregated = None
+    converted_palettes = []
     for dominant_colors in palette_iterator:
         v = torch.tensor(
             np.array(
@@ -121,13 +121,11 @@ def to_color_space_sequential(
                 ],
             ),
         ).unsqueeze(dim=0)
+        converted_palettes.append(v)
 
-        if v_aggregated is None:
-            v_aggregated = v
-        else:
-            v_aggregated = torch.cat((v_aggregated, v), dim=0)
-
-    return v_aggregated
+    if not converted_palettes:
+        return None
+    return torch.cat(converted_palettes, dim=0)
 
 
 def to_hsv_sequential(
