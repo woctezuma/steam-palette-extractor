@@ -2,4 +2,5 @@ img2dataset
 mediapy
 optuna
 scikit-image
+torch
 tqdm

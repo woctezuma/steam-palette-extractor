@@ -13,23 +13,37 @@ Run [`extract_steam_palette.ipynb`][colab-notebook]
 
 ### Command-line interface
 
+The CLI requires two matching data files:
+
+- `steam_palette_8.pth`: an RGB PyTorch tensor with shape `(num_games, 8, 3)`;
+- `filtered_appids.json`: a JSON list of app IDs in the same order as the palettes.
+
+Download the pre-built files from the `colors` release:
+
+```bash
+curl -LO https://github.com/woctezuma/steam-palette-extractor/releases/download/colors/steam_palette_8.pth
+curl -LO https://github.com/woctezuma/steam-palette-extractor/releases/download/colors/filtered_appids.json
+```
+
 Install the package and run the CLI:
 
 ```bash
 pip install -e .
-steam-palette --image path/to/image.jpg --palette-file steam_palette_8.pth --appids-file filtered_appids.json --topk 10
+steam-palette --image path/to/image.jpg --topk 10
 ```
+
+The CLI converts both the reference image and the stored RGB palettes to the selected color space. To generate your own data files, follow the "Download images from Steam" and "Compute the palette for each Steam game" sections of the [notebook][colab-notebook].
 
 Available options:
 
 | Option | Description | Default |
 |--------|-------------|---------|
 | `--image` | Path or URL to the reference image (required) | — |
-| `--palette-file` | Path to pre-computed palettes `.pth` file | `steam_palette_8.pth` |
+| `--palette-file` | Path to pre-computed RGB palettes `.pth` file | `steam_palette_8.pth` |
 | `--appids-file` | Path to app IDs JSON file | `filtered_appids.json` |
 | `--color-space` | Color space: `rgb`, `hsv`, `linear_hsv`, `cielab`, `cieluv` | `linear_hsv` |
 | `--palette-distance` | Distance metric: `sum_pairwise_distances`, `hausdorff_distance`, `modified_hausdorff_distance`, `custom_hausdorff_distance` | `custom_hausdorff_distance` |
-| `--topk` | Number of top matches to display | `10` |
+| `--topk` | Positive number of top matches to display | `10` |
 | `--factor-ramp` | Ramp weight factor (index difference) | `1.0` |
 | `--factor-source` | Source palette weight factor | `1.0` |
 | `--factor-target` | Target palette weight factor | `1.0` |
@@ -58,12 +72,17 @@ src/
 ├── utils.py           # Data loading helpers
 └── weight_utils.py    # Weight computation for palette/color matching
 tests/
+├── test_cli.py            # CLI validation and end-to-end tests
 ├── test_constants.py      # Tests for constants and default params
 ├── test_distance_utils.py # Tests for ranking utilities
+├── test_download_utils.py # Tests for Steam CDN URL generation
+├── test_image_utils.py    # Tests for local image loading and transformation
 ├── test_json_utils.py     # Tests for JSON helpers
 ├── test_palette_utils.py  # Tests for palette distance computation
 ├── test_score_utils.py    # Tests for score computation
 ├── test_trim_utils.py     # Tests for app ID trimming
+├── test_url_utils.py      # Tests for Steam and EGS URL construction
+├── test_utils.py          # Tests for data-loading helpers
 └── test_weight_utils.py   # Tests for weight computation
 ```
 
